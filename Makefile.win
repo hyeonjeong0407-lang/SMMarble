@@ -1,0 +1,34 @@
+# Project: SMMarble
+# Makefile created by Embarcadero Dev-C++ 6.3
+
+CPP      = g++.exe
+CC       = gcc.exe
+WINDRES  = windres.exe
+OBJ      = "../../../../Downloads/basecode\ (1)/smm_database.o" "../../../../Downloads/basecode\ (1)/smm_object.o" "../../../../Downloads/basecode\ (1)/main.o"
+LINKOBJ  = "../../../../Downloads/basecode (1)/smm_database.o" "../../../../Downloads/basecode (1)/smm_object.o" "../../../../Downloads/basecode (1)/main.o"
+LIBS     = -L"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib" -L"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/lib" -static-libgcc
+INCS     = -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include"
+CXXINCS  = -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include/c++"
+BIN      = SMMarble.exe
+CXXFLAGS = $(CXXINCS) 
+CFLAGS   = $(INCS) 
+DEL      = C:\Program Files (x86)\Embarcadero\Dev-Cpp\devcpp.exe INTERNAL_DEL
+
+.PHONY: all all-before all-after clean clean-custom
+
+all: all-before $(BIN) all-after
+
+clean: clean-custom
+	${DEL} $(OBJ) $(BIN)
+
+$(BIN): $(OBJ)
+	$(CC) $(LINKOBJ) -o $(BIN) $(LIBS)
+
+"../../../../Downloads/basecode\ (1)/smm_database.o": ../../../../Downloads/basecode\ (1)/smm_database.c
+	$(CC) -c "../../../../Downloads/basecode (1)/smm_database.c" -o "../../../../Downloads/basecode (1)/smm_database.o" $(CFLAGS)
+
+"../../../../Downloads/basecode\ (1)/smm_object.o": ../../../../Downloads/basecode\ (1)/smm_object.c
+	$(CC) -c "../../../../Downloads/basecode (1)/smm_object.c" -o "../../../../Downloads/basecode (1)/smm_object.o" $(CFLAGS)
+
+"../../../../Downloads/basecode\ (1)/main.o": ../../../../Downloads/basecode\ (1)/main.c
+	$(CC) -c "../../../../Downloads/basecode (1)/main.c" -o "../../../../Downloads/basecode (1)/main.o" $(CFLAGS)
