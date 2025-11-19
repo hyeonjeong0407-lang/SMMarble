@@ -20,8 +20,16 @@
 static int board_nr;
 static int food_nr;
 static int festival_nr;
+static int player_nr;
 
+static int player_pos[MAX_PLAYER];
+static int player_credit[MAX_PLAYER];
+static int player_name[MAX_PLAYER][MAX_CHARNAME];
+static int player_energy[MAX_PLAYER];
 
+void goForward(int player, int step); //make player go "step" steps on the board (check if player is graduated)
+void generatePlayers(int n, int initEnergy); //generate a new player
+void printPlayerStatus(void); //print all player status at the beginning of each turn
 
 //function prototypes
 #if 0
@@ -36,7 +44,42 @@ void* findGrade(int player, char *lectureName); //find the grade from the player
 void printGrades(int player); //print all the grade history of the player
 #endif
 
+void goForward(int player, int step)
+{
+	int i;
+	//player_pos[player] = player_pos[player] + step;
+	printf(" start from %i(%s) (%i)\n", player_pos[player], smmObj_getName(player_pos[i]), step);
+	for(i=0; i<step; i++)
+	{
+		player_pos[player] = (player_pos[player] + 1)%board_nr;
+		printf(" => moved to %i(%s)\n", player_pos[player], smmObj_getName(player_pos[i]));
+	}
+}
 
+void printPlayerStatus(void)
+{
+	int i;
+	for (i=0; i<player_nr; i++)
+	{
+		printf("%s - position: %i (node name: %s), credit: $i, energy: %i\n", player_name[i], player_pos[i], smmObj_getName(player_pos[i]), player_credit[i], player_energy[i]);
+	}
+	
+}
+
+void generatePlayers(int n, int initEnergy) //generate a new player
+{
+	int i;
+	for (i=0; i<n; i++)
+	{
+		player_pos[i] = 0; // 집은 0
+		player_credit[i] = 0;
+		player_energy[i] = initEnergy;
+		
+		printf("input %i-th player name: ");
+		scanf("%s", &player_name[i][0]);
+		
+	}
+}
 
 
 int rolldie(int player)
@@ -78,6 +121,8 @@ int main(int argc, const char * argv[]) {
     int type;
     int credit;
     int energy;
+    int cnt;
+    int turn;
     
     board_nr = 0;
     food_nr = 0;
@@ -138,39 +183,53 @@ int main(int argc, const char * argv[]) {
     fclose(fp);
     printf("Total number of festival cards : %i\n", festival_nr);
     
-    
-    
+
+#endif        
     //2. Player configuration ---------------------------------------------------------------------------------
-    /*
+    
     do
     {
         //input player number to player_nr
+        printf("input the player number: ");
+        scanf("%i", &player_nr);
+        fflush(stdin);
+        
+        if (player_nr <= 0 || player_nr > MAX_PLAYER)
+        	printf("invalid player number!\n");
     }
-    while ();
-    generatePlayers();
-    */
+    while (player_nr <= 0 || player_nr > MAX_PLAYER);
     
+    
+    generatePlayers(player_nr, smmObj_getEnergy(0));
+ 
+ 
+    cnt = 0;
+    turn = 0;
     //3. SM Marble game starts ---------------------------------------------------------------------------------
-    while () //is anybody graduated?
+    while (cnt<5) //is anybody graduated?
     {
         int die_result;
         
         //4-1. initial printing
-        //printPlayerStatus();
+        printPlayerStatus();
         
         //4-2. die rolling (if not in experiment)
-        
+        die_result = rolldie(turn);
         
         //4-3. go forward
-        //goForward();
-
+        goForward(turn, die_result);
+		//pos = pos + 2;
+	
+		
+		
 		//4-4. take action at the destination node of the board
         //actionNode();
         
         //4-5. next turn
-        
+        cnt++;
+        turn = (turn + 1)%player_nr;
     }
-#endif
+
 	system("PAUSE");
     return 0;
 }

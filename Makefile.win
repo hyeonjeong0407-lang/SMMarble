@@ -4,8 +4,8 @@
 CPP      = g++.exe
 CC       = gcc.exe
 WINDRES  = windres.exe
-OBJ      = "../../../../Downloads/basecode\ (1)/smm_database.o" "../../../../Downloads/basecode\ (1)/smm_object.o" "../../../../Downloads/basecode\ (1)/main.o"
-LINKOBJ  = "../../../../Downloads/basecode (1)/smm_database.o" "../../../../Downloads/basecode (1)/smm_object.o" "../../../../Downloads/basecode (1)/main.o"
+OBJ      = "../../../../Downloads/basecode\ (1)/smm_database.o" "../../../../Downloads/basecode\ (1)/smm_object.o" main.o
+LINKOBJ  = "../../../../Downloads/basecode (1)/smm_database.o" "../../../../Downloads/basecode (1)/smm_object.o" main.o
 LIBS     = -L"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib" -L"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/lib" -static-libgcc
 INCS     = -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include"
 CXXINCS  = -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/x86_64-w64-mingw32/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include" -I"C:/Program Files (x86)/Embarcadero/Dev-Cpp/TDM-GCC-64/lib/gcc/x86_64-w64-mingw32/9.2.0/include/c++"
@@ -30,5 +30,5 @@ $(BIN): $(OBJ)
 "../../../../Downloads/basecode\ (1)/smm_object.o": ../../../../Downloads/basecode\ (1)/smm_object.c
 	$(CC) -c "../../../../Downloads/basecode (1)/smm_object.c" -o "../../../../Downloads/basecode (1)/smm_object.o" $(CFLAGS)
 
-"../../../../Downloads/basecode\ (1)/main.o": ../../../../Downloads/basecode\ (1)/main.c
-	$(CC) -c "../../../../Downloads/basecode (1)/main.c" -o "../../../../Downloads/basecode (1)/main.o" $(CFLAGS)
+main.o: main.c
+	$(CC) -c main.c -o main.o $(CFLAGS)
