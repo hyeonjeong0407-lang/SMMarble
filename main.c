@@ -17,51 +17,125 @@
 
 
 //board configuration parameters
-static int board_nr;
-static int food_nr;
-static int festival_nr;
-static int player_nr;
+static int smm_board_nr;
+static int smm_food_nr;
+static int smm_festival_nr;
+static int smm_player_nr;
+static int go_to_lab_index;
 
-static int player_pos[MAX_PLAYER];
-static int player_credit[MAX_PLAYER];
-static int player_name[MAX_PLAYER][MAX_CHARNAME];
-static int player_energy[MAX_PLAYER];
+
+typedef struct {
+	char name[MAX_CHARNAME];
+	int pos;
+	int credit;
+	int energy;
+	int flag_graduated;
+	
+	int inExperiment;
+	int expThreshold;
+
+} smm_player_t;
+
+
+smm_player_t *smm_players;
+
 
 void goForward(int player, int step); //make player go "step" steps on the board (check if player is graduated)
 void generatePlayers(int n, int initEnergy); //generate a new player
 void printPlayerStatus(void); //print all player status at the beginning of each turn
-
-//function prototypes
-#if 0
-int isGraduated(void); //check if any player is graduated
-void generatePlayers(int n, int initEnergy); //generate a new player
+int ifGraduated(void);
 void printGrades(int player); //print grade history of the player
-void goForward(int player, int step); //make player go "step" steps on the board (check if player is graduated)
-void printPlayerStatus(void); //print all player status at the beginning of each turn
-float calcAverageGrade(int player); //calculate average grade of the player
+
+#if 0
 smmGrade_e takeLecture(int player, char *lectureName, int credit); //take the lecture (insert a grade of the player)
-void* findGrade(int player, char *lectureName); //find the grade from the player's grade history
-void printGrades(int player); //print all the grade history of the player
+float calcAverageGrade(int player); //calculate average grade of the player
 #endif
+//function prototypes
+
+
+
+
+void printGrades(int player)
+{
+	int i;
+	int gradeCount;
+	
+	gradeCount = smmdb_len(LISTNO_OFFSET_GRADE + player);
+	
+	if (gradeCount == 0)
+	{
+		printf("No grade history yet."); // 
+		return;
+	}
+	
+	printf("grade history of player %i : \n",player);
+	
+	for (i=0; i<gradeCount;i++)
+	{
+		void *ptr = smmdb_getData(LISTNO_OFFSET_GRADE + player, i);
+		printf(" %s\n", smmObj_getObjectName(ptr));
+	}
+}
+
+void* findGrade(int player, char *lectureName) //find the grade from the player's grade history
+{
+	int size = smmdb_len(LISTNO_OFFSET_GRADE+player);
+	int i;
+	
+	for(i=0; i<size; i++)
+	{
+		void *ptr = smmdb_getData(LISTNO_OFFSET_GRADE+player, i);
+		if (strcmp(smmObj_getObjectName(ptr), lectureName) == 0)
+		{
+			return ptr;
+		}
+	}
+	
+	return NULL;
+}
+
+int isGraduated(void) //check if any player is graduated
+{
+	int i;
+	for(i=0; i<smm_player_nr; i++)
+	{
+		if (smm_players[i].flag_graduated == 1)
+			return 1;
+		
+	}
+	
+	return 0;
+}
+
 
 void goForward(int player, int step)
 {
 	int i;
+	void *ptr;
+	
 	//player_pos[player] = player_pos[player] + step;
-	printf(" start from %i(%s) (%i)\n", player_pos[player], smmObj_getName(player_pos[i]), step);
+	ptr = smmdb_getData(LISTNO_NODE, smm_players[player].pos);
+	printf(" start from %i(%s) (%i)\n", smm_players[player].pos, 
+	smmObj_getObjectName(ptr), step);
+	
 	for(i=0; i<step; i++)
 	{
-		player_pos[player] = (player_pos[player] + 1)%board_nr;
-		printf(" => moved to %i(%s)\n", player_pos[player], smmObj_getName(player_pos[i]));
+		smm_players[player].pos = (smm_players[player].pos + 1)%smm_board_nr;
+		printf(" => moved to %i(%s)\n", smm_players[player].pos, 
+		smmObj_getObjectName(ptr));
 	}
 }
 
 void printPlayerStatus(void)
 {
 	int i;
-	for (i=0; i<player_nr; i++)
+	void *ptr;
+	ptr = smmdb_getData(LISTNO_NODE, smm_players[i].pos);
+	for (i=0; i<smm_player_nr; i++)
 	{
-		printf("%s - position: %i (node name: %s), credit: $i, energy: %i\n", player_name[i], player_pos[i], smmObj_getName(player_pos[i]), player_credit[i], player_energy[i]);
+		printf("%s - position: %i (node name: %s), credit: %i, energy: %i\n", 
+		smm_players[i].name, smm_players[i].pos, smmObj_getObjectName(ptr),
+		 smm_players[i].credit, smm_players[i].energy);
 	}
 	
 }
@@ -69,14 +143,19 @@ void printPlayerStatus(void)
 void generatePlayers(int n, int initEnergy) //generate a new player
 {
 	int i;
+	
+	smm_players = (smm_player_t*)malloc(n*sizeof(smm_player_t));
+	
 	for (i=0; i<n; i++)
 	{
-		player_pos[i] = 0; // 집은 0
-		player_credit[i] = 0;
-		player_energy[i] = initEnergy;
+		smm_players[i].pos = 0; // 집은 0
+		smm_players[i].credit = 0;
+		smm_players[i].energy = initEnergy;
+		smm_players[i].flag_graduated = 0;
 		
-		printf("input %i-th player name: ");
-		scanf("%s", &player_name[i][0]);
+		printf("input %i-th player name: ",i);
+		scanf("%s", &smm_players[i].name[0]);
+		fflush(stdin);
 		
 	}
 }
@@ -89,10 +168,10 @@ int rolldie(int player)
     c = getchar();
     fflush(stdin);
     
-#if 0
+
     if (c == 'g')
         printGrades(player);
-#endif
+// printgrade 실현 (내가쓴거임)
     
     return (rand()%MAX_DIE + 1);
 }
@@ -100,18 +179,173 @@ int rolldie(int player)
 
 
 
-#if 0
+
 //action code when a player stays at a node
+
 void actionNode(int player)
 {
+	void *ptr = smmdb_getData(LISTNO_NODE, smm_players[player].pos);
+	int type = smmObj_getObjectType(ptr);
+	int credit = smmObj_getObjectCredit(ptr);
+	int energy = smmObj_getObjectEnergy(ptr);
+	int grade;
+	void *gradePtr;
+	
+	printf("--> player%i pos : %i, type: %s, credit: %i, energy: %i\n",
+	player, smm_players[player].pos, smmObj_getTypeName(type), credit, energy);
+	
     switch(type)
     {
+    	case SMMNODE_TYPE_LECTURE:
+    		{
+    		int credit = smmObj_getObjectCredit(ptr);
+    		int energy = smmObj_getObjectEnergy(ptr);
+    		int type = smmObj_getObjectType(ptr);
+    		int grade;
+    		void *gradePtr;
+    		int choice;
+    		
+    		if(findGrade(player, smmObj_getObjectName(ptr)) == NULL) // 강의 수강 여부 확인
+    		{
+				if (smm_players[player].energy >= energy) // 에너지 부족하면 수강 불가능
+				{
+					printf("%s 강의를 수강하시겠습니까?\n", smmObj_getObjectName(ptr));
+					printf("1. 수강한다\n");
+					printf("2. 드랍한다\n");
+					printf("강의 수강 여부를 선택하세요: ");
+					scanf(" %d", &choice);
+					
+					if (choice == 1) // 수강하겠다고 선택 경우
+					{
+						smm_players[player].credit += credit;
+    					smm_players[player].energy -= energy;
+    					
+    					grade = rand()%SMMNODE_MAX_GRADE; // 성적 랜덤 생성
+    					
+						gradePtr = smmObj_genObject(smmObj_getObjectName(ptr), 
+						SMMNODE_OBJTYPE_GRADE, type, credit, energy, grade);
+						
+						smmdb_addTail(LISTNO_OFFSET_GRADE + player, gradePtr);
+						
+						printf("%s 강의 수강 완료. 학점 +%d, 에너지 -%d\n", 
+						smmObj_getObjectName(ptr), credit, energy);
+					}
+					else if (choice == 2) // 수강 선택 안하는 경우
+					{
+						printf(" 강의 드랍.\n");
+					}
+				}
+				else // 에너지가 부족한 경우
+				{
+					printf("에너지 부족 -> 강의 수강 불가\n");
+				}
+    		
+    		
+    		
+    		}
+    		else // 이미 수강한 강의인 경우
+    		{
+    			printf("이미 수강한 강의\n");
+			}
+    		break;
+    		}
+    		
+    	case SMMNODE_TYPE_RESTAURANT:
+    		smm_players[player].energy += energy;
+    		printf(" Energy %i -> now %i\n", energy, smm_players[player].energy);
+			break;
+    		
+    	case SMMNODE_TYPE_LABORATORY:
+    		
+    		if(smm_players[player].inExperiment)
+    		{
+    			printf("Player%i is in experiment at LAB.\n", player); // 플레이어가 실험실 내에 있음
+			}
+			else
+			{
+				printf("LAB (not in experiment).\n"); // 플레이어가 실험실에 없는 경우
+			}
+			
+    		break;
+    		
+    	case SMMNODE_TYPE_HOME:
+    		smm_players[player].energy += energy;
+    		if(smm_players[player].credit >= GRADUATE_CREDIT)
+    		{
+    			smm_players[player].flag_graduated = 1;
+    			printf(" %s is graduated !!! (credit = %i)\n",
+				 smm_players[player].name, smm_players[player].credit); // 졸업 요건 채움 -> 졸업
+			}
+			else
+			{
+				printf(" Need %i more credits to graduate.\n",
+				GRADUATE_CREDIT - smm_players[player].credit); // 아직 졸업 요건 채우지 못함.
+			}
+    		break;
+    		
+    	case SMMNODE_TYPE_GOTOLAB:
+    		{
+    		int i;
+    		int labFound = 0; // lab 노드 발견 여부 (0: 못찾음, 1: 찾음)
+    		int labIndex  = 0; // lab 노드의 위치
+    	
+    		for (i=0; i<smm_board_nr;i++) // lab 노드 찾기
+    		{
+    			void *node = smmdb_getData(LISTNO_NODE,i);
+    			if (smmObj_getObjectType(node) == SMMNODE_TYPE_LABORATORY)
+    			{
+    				labIndex = i; // lab노드 인덱스 저장
+    				labFound = 1; // lab 찾았음 의미
+    				break;
+				}
+				
+			}
+			if (labFound)
+			{
+				smm_players[player].inExperiment = 1; // 실험중인 상태로 전환
+				smm_players[player].expThreshold = (rand()%MAX_DIE) +1; // 실험 성공 기준값 설정ㅇ
+				smm_players[player].pos = labIndex; // 플레이어 lab 이동
+				
+				printf(" experiment starts! ");
+			}
+    		break;
+    	}
+    		
+    	case SMMNODE_TYPE_FOODCHANCE:
+    	{
+    		if (smm_food_nr > 0)
+    		{
+    			int foodCardIndex = rand()%smm_food_nr;
+    			void *foodCardPtr = smmdb_getData(LISTNO_FOODCARD, foodCardIndex);
+    			int energyChange = smmObj_getObjectEnergy(foodCardPtr);
+    			
+    			smm_players[player].energy += energyChange;
+    			
+    			printf(" foodchance: %s (%+i energy) -> now %i\n",
+				smmObj_getObjectName(foodCardPtr), energyChange, smm_players[player].energy);
+			}
+    		break;
+    	}
+    		
+    	case SMMNODE_TYPE_FESTIVAL:
+    		{
+    			if (smm_festival_nr > 0)
+    			{
+    				int festivalCardIndex = rand()% smm_festival_nr;
+    				void *festivalCardPtr = smmdb_getData(LISTNO_FESTCARD, festivalCardIndex);
+    				
+    				printf(" festival mission: %s\n", smmObj_getObjectName(festivalCardPtr));
+				}
+			break;
+			}
+    		
+    	
         //case lecture:
         default:
             break;
     }
 }
-#endif
+
 
 
 int main(int argc, const char * argv[]) {
@@ -121,12 +355,11 @@ int main(int argc, const char * argv[]) {
     int type;
     int credit;
     int energy;
-    int cnt;
     int turn;
     
-    board_nr = 0;
-    food_nr = 0;
-    festival_nr = 0;
+    smm_board_nr = 0;
+    smm_food_nr = 0;
+    smm_festival_nr = 0;
     
     srand(time(NULL));
     
@@ -144,13 +377,19 @@ int main(int argc, const char * argv[]) {
     while (fscanf(fp, "%s %i %i %i", name, &type, &credit, &energy) == 4) //read a node parameter set, 배열은 &안붙이고 그대로
     {
         //store the parameter set
+        void* ptr;
         printf("%s %i %i %i\n", name, type, credit, energy);
+        ptr = smmObj_genObject(name, SMMNODE_OBJTYPE_BOARD,type, 
+		credit, energy, 0);
+		smmdb_addTail(LISTNO_NODE, ptr);
+        smm_board_nr = smmdb_len(LISTNO_NODE);
     }
     fclose(fp);
-    printf("Total number of board nodes : %i\n", board_nr);
+    printf("Total number of board nodes : %i\n", smm_board_nr);
     
     
-    #if 0
+    
+#if 0
     //2. food card config 
     if ((fp = fopen(FOODFILEPATH,"r")) == NULL)
     {
@@ -161,10 +400,10 @@ int main(int argc, const char * argv[]) {
     printf("\n\nReading food card component......\n");
     while () //read a food parameter set
     {
-        //store the parameter set
+    	//store the parameter set
     }
     fclose(fp);
-    printf("Total number of food cards : %i\n", food_nr);
+    printf("Total number of food cards : %i\n", smm_food_nr);
 
     
     
@@ -178,37 +417,40 @@ int main(int argc, const char * argv[]) {
     printf("\n\nReading festival card component......\n");
     while () //read a festival card string
     {
-        //store the parameter set
+    	// store the parameter set
     }
     fclose(fp);
-    printf("Total number of festival cards : %i\n", festival_nr);
+    printf("Total number of festival cards : %i\n", smm_festival_nr);
     
 
-#endif        
+
     //2. Player configuration ---------------------------------------------------------------------------------
     
     do
     {
         //input player number to player_nr
         printf("input the player number: ");
-        scanf("%i", &player_nr);
+        scanf("%i", &smm_player_nr);
         fflush(stdin);
         
-        if (player_nr <= 0 || player_nr > MAX_PLAYER)
+        if (smm_player_nr <= 0 || smm_player_nr > MAX_PLAYER)
         	printf("invalid player number!\n");
     }
-    while (player_nr <= 0 || player_nr > MAX_PLAYER);
+    while (smm_player_nr <= 0 || smm_player_nr > MAX_PLAYER);
     
     
-    generatePlayers(player_nr, smmObj_getEnergy(0));
- 
- 
-    cnt = 0;
+    generatePlayers(smm_player_nr,smmObj_getObjectEnergy(smmdb_getData(SMMNODE_OBJTYPE_BOARD,0)));
+    
+    
     turn = 0;
+#endif
+    
     //3. SM Marble game starts ---------------------------------------------------------------------------------
-    while (cnt<5) //is anybody graduated?
+    while (isGraduated() == 0) //is anybody graduated?
     {
         int die_result;
+        
+    
         
         //4-1. initial printing
         printPlayerStatus();
@@ -223,13 +465,16 @@ int main(int argc, const char * argv[]) {
 		
 		
 		//4-4. take action at the destination node of the board
-        //actionNode();
+        actionNode(turn);
         
         //4-5. next turn
-        cnt++;
-        turn = (turn + 1)%player_nr;
+        
+        turn = (turn + 1)%smm_player_nr;
     }
-
+	
+	
+	free(smm_players);
+	
 	system("PAUSE");
     return 0;
 }
