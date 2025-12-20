@@ -155,9 +155,9 @@ char* smmObj_getTypeName(int type) // 타입 이름
 	
 }
 
-#if 0
-char* smmObj_getGradeName(smmGrade_e grade) // 과목 이름
+
+char* smmObj_getGradeName(int grade) // 과목 이름
 {
-    return smmGradeName[grade];
+    return smmObj_gradeName[grade];
 }
-#endif
+
