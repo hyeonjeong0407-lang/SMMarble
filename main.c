@@ -45,14 +45,145 @@ void generatePlayers(int n, int initEnergy); //generate a new player
 void printPlayerStatus(void); //print all player status at the beginning of each turn
 int ifGraduated(void);
 void printGrades(int player); //print grade history of the player
+float calcAverageGrade(int player); //calculate average grade of the player
 
 #if 0
 smmGrade_e takeLecture(int player, char *lectureName, int credit); //take the lecture (insert a grade of the player)
-float calcAverageGrade(int player); //calculate average grade of the player
+
 #endif
 //function prototypes
 
+#if 0
+smmGrade_e takeLecture(int player, char *lectureName, int credit)
+{
+   int i;
+   void *nodePtr = NULL;
+   int energyCost = 0;
+   int grade;
+   void *gradePtr;
+   
+   // 1. 이미 수강한 강의인지 확인
+   
+   if (findGrade(player, lectureName) != NULL)
+   {
+      printf(" %s은(는) 이미 수강한 강의입니다.\n", lectureName);
+      return(smmGrade)(-1);
+   }
+   
+   // 2. 보드에서 해당 강의 노드 찾기
+   for (i=0; i<smmm_boardMnr; i++);
+   {
+      void *ptr = smmdb_getObjectData(LISTNO_NODE,i);
+      
+      if (strcmp(smmObj_getObjectName(ptr), lectureName) == 0)
+      {
+         energyCost = smmObj_getObjectEnergy(ptr);
+         break;
+      }
+   }
+   
+   //3. 에너지 충분하면 수강
+   if(smm_players[player].energy >= energyCost)
+   {
+      
+      smm_players[player].credit += credit;
+      smm_players[player].energy -= energyCost;
+      
+      grade = rand()%9;
+      
+      gradePtr = smmObj_getObject(lectureName, SMMNODE_OBJTYPE_GRADE,
+      SMMNODE_TYPE_LECTURE, credit, energyCost, grade);
+      
+      smmdb_addTail(LISTNO_OFFSET_GRADE + player, gradePtr);
+      
+      result = (smmGrade_e)grade;
+   }   
+   
+   return result;
+}
+#endif
 
+float calcAverageGrade(int player)
+{
+   int i;
+   int gradeCount = smmdb_len(LISTNO_OFFSET_GRADE + player); // 수강한 강의 개수
+   float sum = 0.0;
+   int totalCredit = 0; // 들은 전체 학점의 합   
+   if (gradeCount == 0)
+      return 0.0;
+   
+   for (i=0;i<gradeCount;i++)
+   {
+      void *ptr = smmdb_getData(LISTNO_OFFSET_GRADE + player, i);
+      int grade = smmObj_getObjectGrade(ptr); 
+      int credit = smmObj_getObjectCredit(ptr);
+      
+      float score = 0.0;
+      
+      switch (grade) // 강의 성적(A,A+등)을 숫자로 변환
+      {
+         case 0:
+            score = 4.3; //Aplus
+            break;
+         
+         case 1:
+            score = 4.0; //A0
+            break;
+            
+         case 2:
+            score = 3.7; //Aminus
+            break;
+         
+         case 3:
+            score = 3.3; //Bplus
+            break;
+         
+         case 4:
+            score = 3.0; //B0
+            break;
+         
+         case 5:
+            score = 2.7; //Bminus
+            break;
+         
+         case 6:
+            score = 2.3; //Cplus
+            break;
+         
+         case 7:
+            score = 2.0; //C0
+            break;
+         
+         case 8:
+            score = 1.7; //Cminus
+            break;
+         
+         case 9:
+            score = 1.3; //Dplus
+            break;
+         
+         case 10:
+            score = 1.0; //D0
+            break;
+            
+         case 11:
+            score = 0.7; //Dminus
+            break;
+         
+         default:
+            score = 0.0; //F
+            break;
+   
+      }
+      
+      sum += score * credit;
+      totalCredit += credit;
+   }
+   
+   if (totalCredit == 0)
+      return 0.0;
+   return sum/totalCredit;
+}
 
 
 void printGrades(int player)
@@ -171,7 +302,7 @@ int rolldie(int player)
 
     if (c == 'g')
         printGrades(player);
-// printgrade 실현 (내가쓴거임)
+// printgrade 실현
     
     return (rand()%MAX_DIE + 1);
 }
@@ -389,7 +520,7 @@ int main(int argc, const char * argv[]) {
     
     
     
-#if 0
+
     //2. food card config 
     if ((fp = fopen(FOODFILEPATH,"r")) == NULL)
     {
@@ -398,9 +529,26 @@ int main(int argc, const char * argv[]) {
     }
     
     printf("\n\nReading food card component......\n");
-    while () //read a food parameter set
+    while (1) //read a food parameter set
     {
+    	int readCount = fscanf(fp, "%s %i", name, &energy);
+       	if (readCount == 2)
+       	{
     	//store the parameter set
+    	
+    	void *foodPtr;
+    	
+    	foodPtr = smmObj_genObject(name, SMMNODE_OBJTYPE_FOOD, 0, 0, energy, 0);
+          
+        smmdb_addTail(LISTNO_FOODCARD, foodPtr);
+        smm_food_nr = smmdb_len(LISTNO_FOODCARD);
+          
+        printf(" foodcard : %s %+i\n", name, energy);
+		}
+		else
+		{
+			break;
+		}
     }
     fclose(fp);
     printf("Total number of food cards : %i\n", smm_food_nr);
@@ -415,9 +563,26 @@ int main(int argc, const char * argv[]) {
     }
     
     printf("\n\nReading festival card component......\n");
-    while () //read a festival card string
+    while (1) //read a festival card string
     {
-    	// store the parameter set
+    	int readCount = fscanf(fp, "%s", name);
+    	
+    	if (readCount == 1)
+    	{
+    		void *festPtr;
+    		// store the parameter set
+    		
+    		festPtr = smmObj_genObject(name, SMMNODE_OBJTYPE_FEST, 0, 0, 0, 0);
+          
+          	smmdb_addTail(LISTNO_FESTCARD, festPtr);
+          	smm_festival_nr = smmdb_len(LISTNO_FESTCARD);
+          
+          	printf(" festcard: %s\n", name);
+		}
+		else
+		{
+			break;
+		}
     }
     fclose(fp);
     printf("Total number of festival cards : %i\n", smm_festival_nr);
@@ -443,7 +608,7 @@ int main(int argc, const char * argv[]) {
     
     
     turn = 0;
-#endif
+
     
     //3. SM Marble game starts ---------------------------------------------------------------------------------
     while (isGraduated() == 0) //is anybody graduated?
