@@ -30,10 +30,8 @@
 #define GRADE_Cplus       6
 #define GRADE_C0          7
 #define GRADE_Cminus      8
-#define GRADE_Dplus       9
-#define GRADE_D0          10
-#define GRADE_Dminus      11
-#define GRADE_F           12
+
+
 
 
 
@@ -57,10 +55,7 @@ static char smmObj_gradeName[SMMNODE_MAX_GRADE][MAX_CHARNAME] = {
 	"Cplus",
 	"C0",
 	"Cminus",
-	"Dplus",
-	"D0",
-	"Dminus",
-	"F"
+	
 };
 
 //structure type definition
@@ -156,7 +151,7 @@ char* smmObj_getTypeName(int type) // 타입 이름
 }
 
 
-char* smmObj_getGradeName(int grade) // 과목 이름
+char* smmObj_getGradeName(int grade) // 성적 이름
 {
     return smmObj_gradeName[grade];
 }

@@ -46,7 +46,7 @@
     C-
 */
 
-#define SMMNODE_MAX_GRADE       13
+#define SMMNODE_MAX_GRADE       9
 
 
 
