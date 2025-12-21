@@ -33,7 +33,7 @@ typedef struct {
 	int flag_graduated; // 졸업 여부
 	
 	int inExperiment; // 실험 진행 여부
-	int expThreshold; // 실험 성공 기준 주사위 값
+	int experimentGoal; // 실험 성공 기준 주사위 값
 
 } smm_player_t;
 
@@ -242,7 +242,7 @@ void generatePlayers(int n, int initEnergy) //generate a new player
 		smm_players[i].energy = initEnergy; // 초기 에너지는 집 노드의 에너지 값 
 		smm_players[i].flag_graduated = 0; // 아직 졸업하지 않은 상태
 		smm_players[i].inExperiment = 0; // 실험 중 상태 아님
-		smm_players[i].expThreshold = 0; // 실험 중 상태 아님
+		smm_players[i].experimentGoal = 0; // 실험 중 상태 아님
 		
 		printf("input %i-th player name: ",i); // 플레이어 이름 입력
 		scanf("%s", &smm_players[i].name[0]);
@@ -258,7 +258,7 @@ int rolldie(int player)
 
     while(1)
     {
-    printf(" Press any key to roll a die (press g to see grade): "); // 주사위를 굴리거나 성적을 확인하라는 안내 메세지
+    printf(" Press any key to roll a die (press 'g' to see grade): "); // 주사위를 굴리거나 성적을 확인하라는 안내 메세지
     scanf(" %c", &c);
     
     
@@ -331,7 +331,7 @@ void actionNode(int player)
 					}
 					else if (choice == 2) // 수강 선택 안하는 경우
 					{
-						printf(" Drop .\n"); // 드롭
+						printf(" Drop.\n"); // 드롭
 					}
 				}
 				else // 에너지가 부족한 경우
@@ -406,7 +406,7 @@ void actionNode(int player)
 			if (labFound)
 			{
 				smm_players[player].inExperiment = 1; // 실험중인 상태로 전환
-				smm_players[player].expThreshold = (rand()%MAX_DIE) +1; // 실험 성공 기준값 설정ㅇ
+				smm_players[player].experimentGoal = (rand()%MAX_DIE) +1; // 실험 성공 기준값 설정ㅇ
 				smm_players[player].pos = labIndex; // 플레이어 lab 이동
 				
 				printf(" experiment starts! "); // 실험 시작 안내 문구
@@ -610,11 +610,11 @@ int main(int argc, const char * argv[]) {
         		smm_players[turn].energy -= cost; // 에너지 차감( 음수 가능)
         		
         		printf("*EXPERIMENT* %s tries experiment (cost : %d). threshold=%d\n",
-				smm_players[turn].name, cost, smm_players[turn].expThreshold); // 실험 시도 메세지
+				smm_players[turn].name, cost, smm_players[turn].experimentGoal); // 실험 시도 메세지
 				
 				die_result = rolldie(turn); // 실험 성공 실패 여부 주사위 굴림
 				
-				if (die_result >= smm_players[turn].expThreshold)
+				if (die_result >= smm_players[turn].experimentGoal)
 				{
 					smm_players[turn].inExperiment = 0;
 					printf("experiment success! (die=%d) -> experiment ends!\n", die_result);
