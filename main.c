@@ -263,7 +263,7 @@ int rolldie(int player)
     
     
        
-    if (c == 'g' || c == 'G') // g나 G가 입력 되었을 땐 성적 히스토리 출력
+    if (c == 'g') // g가 입력 되었을 땐 성적 히스토리 출력
     {
         printGrades(player); // 해당 플레이어의 성적 히스토리
         printf("\n");
@@ -308,8 +308,8 @@ void actionNode(int player)
 				if (smm_players[player].energy >= energy) // 에너지 부족하면 수강 불가능
 				{
 					printf("Do you want to take %s?\n", smmObj_getObjectName(ptr)); //강의를 수강할지 질문
-					printf("1. Yes\n");
-					printf("2. No\n");
+					printf("1. Yes 2. No \n");
+				
 					printf("enter 1 or 2: "); //1과 2중 고르도록
 					scanf(" %d", &choice);
 					while (getchar() != '\n'); 
