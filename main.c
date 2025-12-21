@@ -288,7 +288,7 @@ void actionNode(int player)
 	int credit = smmObj_getObjectCredit(ptr);
 	int energy = smmObj_getObjectEnergy(ptr);
 	
-	printf("--> player%i pos : %i, type: %s, credit: %i, energy: %i\n",
+	printf("--> player %i pos : %i, type: %s, credit: %i, energy: %i\n",
 	player, smm_players[player].pos, smmObj_getTypeName(type), 
 	smm_players[player].credit, smm_players[player].energy);
 	
@@ -609,7 +609,7 @@ int main(int argc, const char * argv[]) {
         		int cost = smmObj_getObjectEnergy(nodePtr);
         		smm_players[turn].energy -= cost; // 에너지 차감( 음수 가능)
         		
-        		printf("*EXPERIMENT* %s tries experiment (cost : %d). threshold=%d\n",
+        		printf("*EXPERIMENT* %s tries experiment (cost : %d). goal=%d\n",
 				smm_players[turn].name, cost, smm_players[turn].experimentGoal); // 실험 시도 메세지
 				
 				die_result = rolldie(turn); // 실험 성공 실패 여부 주사위 굴림
@@ -621,7 +621,7 @@ int main(int argc, const char * argv[]) {
 				} // 주사위가 기준 값 이상이면 성공
 				else
 				{
-					printf("experiment fail! (die=%d) -> stay in lab, cannot move.\n", die_result);
+					printf("experiment fail! (die=%d) -> stay in lab, cannot move!\n", die_result);
 				} // 기준값 이상 아니면 실패 문구 출력
 				
 				turn = (turn +1) % smm_player_nr; // 다음 플레이어 턴으로 넘김
